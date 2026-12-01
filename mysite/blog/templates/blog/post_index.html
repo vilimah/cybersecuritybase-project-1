@@ -1,0 +1,12 @@
+<h1>Blog posts</h1>
+<a href="{% url 'post_create' %}">New post</a>
+<ul>
+    {% for post in posts %}
+        <li>
+            <h3>{{ post.title }}</h3>
+            <p>Creator {{ post.owner }}</p>
+            <p>{{ post.content }}</p>
+        <a href="{% url 'post_single' post.id %}">Open post</a>
+        </li>
+    {% endfor %}
+</ul>
