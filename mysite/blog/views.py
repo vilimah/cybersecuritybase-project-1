@@ -2,7 +2,7 @@ from django.http import HttpResponse
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect
 from django.contrib.auth.models import User
-from django.contrib.auth import authenticate, login
+from django.contrib.auth import authenticate, login, logout
 from .models import Post
 
 import json
@@ -26,6 +26,14 @@ def login_view(request):
         return render(request, 'blog/login.html', {'error': "Wrong password or username"})
     return render(request, 'blog/login.html')
 
+def index_view(request):
+    return render(request, 'blog/index.html')
+
+@login_required
+def logout_view(request):
+    logout(request)
+    return redirect('index')
+
 @login_required
 def post_listed(request):
     posts = Post.objects.all()
@@ -39,3 +47,9 @@ def post_create(request):
         post = Post.objects.create(title=title, content=content, owner=request.user)
         return redirect('post_single', id=post.id)
     return render(request, 'blog/post_create.html')
+
+@login_required
+def post_single(request, id):
+    post = Post.objects.get(id=id)
+    return render(request, 'blog/post_single.html', {'post': post})
+

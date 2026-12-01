@@ -1,3 +1,8 @@
+{% if request.user.is_authenticated %}
+<p>Signed as: {{ request.user.username }}</p>
+<a href="{% url 'logout' %}">Logout</a>
+{% endif %}
+
 <h1>Blog posts</h1>
 <a href="{% url 'post_create' %}">New post</a>
 <ul>
@@ -6,6 +11,8 @@
             <h3>{{ post.title }}</h3>
             <p>Creator {{ post.owner }}</p>
             <p>{{ post.content }}</p>
+            <p>{{ post.created_at }}</p>
+            <p>{{ post.updated_at }}</p>
         <a href="{% url 'post_single' post.id %}">Open post</a>
         </li>
     {% endfor %}
