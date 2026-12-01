@@ -2,6 +2,8 @@
 <p>Signed as: {{ request.user.username }}</p>
 <a href="{% url 'logout' %}">Logout</a>
 {% endif %}
+<br>
+<a href="{% url 'post_index' %}">All posts</a>
 
 <h1>Create blog post</h1>
 

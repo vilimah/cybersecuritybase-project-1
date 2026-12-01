@@ -1,0 +1,20 @@
+{% if request.user.is_authenticated %}
+<p>Signed as: {{ request.user.username }}</p>
+<a href="{% url 'logout' %}">Logout</a>
+{% endif %}
+<br>
+<a href="{% url 'post_index' %}">All posts</a>
+
+<h1>Edit post</h1>
+<form method="POST">
+    {% csrf_token %}
+    <p>Post creator: {{ post.owner }}</p>
+    <label>Title</label>
+    <br><br>
+    <input type="text" name="title" value="{{ post.title }}"/>
+    <br><br>
+    <label>Content</label>
+    <br><br>
+    <textarea name="content">{{ post.content }}</textarea>
+    <br><br>
+    <button type="submit">Save</button>

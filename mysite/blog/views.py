@@ -1,4 +1,4 @@
-from django.http import HttpResponse
+from django.http import HttpResponseForbidden
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect
 from django.contrib.auth.models import User
@@ -53,3 +53,18 @@ def post_single(request, id):
     post = Post.objects.get(id=id)
     return render(request, 'blog/post_single.html', {'post': post})
 
+@login_required
+def post_edit(request, id):
+    post = Post.objects.get(id=id)
+
+    # FLAW (1) BROKEN ACCESS CONTROLL
+    # solution:
+    #if post.owner != request.user:
+    #    return HttpResponseForbidden("No permission to edit post")
+
+    if request.method == 'POST':
+        post.title = request.POST['title']
+        post.content = request.POST['content']
+        post.save()
+        return redirect('post_single', id=post.id)
+    return render(request, 'blog/post_edit.html', {'post': post})
