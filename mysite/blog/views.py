@@ -4,6 +4,8 @@ from django.shortcuts import render, redirect
 from django.contrib.auth.models import User
 from django.contrib.auth import authenticate, login, logout
 from .models import Post
+from django.db.models import Q
+
 
 import json
 
@@ -36,7 +38,9 @@ def logout_view(request):
 
 @login_required
 def post_listed(request):
-    posts = Post.objects.all()
+    posts_own = list(Post.objects.filter(owner=request.user))
+    posts_others = list(Post.objects.filter(is_private=False).exclude(owner=request.user))
+    posts = posts_own + posts_others
     return render(request, 'blog/post_index.html', {'posts': posts})
 
 @login_required
@@ -44,7 +48,8 @@ def post_create(request):
     if request.method == 'POST':
         title = request.POST['title']
         content = request.POST['content']
-        post = Post.objects.create(title=title, content=content, owner=request.user)
+        is_private = request.POST.get('is_private') == 'on'
+        post = Post.objects.create(title=title, content=content, owner=request.user, is_private=is_private)
         return redirect('post_single', id=post.id)
     return render(request, 'blog/post_create.html')
 
@@ -57,7 +62,7 @@ def post_single(request, id):
 def post_edit(request, id):
     post = Post.objects.get(id=id)
 
-    # FLAW (1) BROKEN ACCESS CONTROLL
+    # FLAW (1) BROKEN ACCESS CONTROL
     # solution:
     #if post.owner != request.user:
     #    return HttpResponseForbidden("No permission to edit post")
@@ -65,6 +70,36 @@ def post_edit(request, id):
     if request.method == 'POST':
         post.title = request.POST['title']
         post.content = request.POST['content']
+        post.is_private = request.POST.get('is_private') == 'on'
         post.save()
         return redirect('post_single', id=post.id)
     return render(request, 'blog/post_edit.html', {'post': post})
+
+@login_required
+def post_delete(request, id):
+    post = Post.objects.get(id=id)
+
+    if post.owner != request.user:
+        return HttpResponseForbidden("No permission to remove post")
+   
+    post.delete()
+    return redirect('post_index')
+
+@login_required
+def post_search(request):
+    search = request.GET.get('q', '')
+    if search:
+        posts = Post.objects.raw(f"SELECT * FROM blog_post WHERE title LIKE '%{search}%' OR content LIKE '%{search}%'")
+        
+        # FLAW (3) SQL Injection
+        # Solution:
+        #from django.db.models import Q
+        #posts_own = list(Post.objects.filter(owner=request.user).filter(Q(title__icontains=search) | Q(content__icontains=search)))
+        #posts_others = list(Post.objects.filter(is_private=False).filter(Q(title__icontains=search) | Q(content__icontains=search)).exclude(owner=request.user))
+        #posts = posts_own + posts_others
+        
+    else:
+        posts = []
+
+
+    return render(request, 'blog/post_search.html', {'posts': posts, 'search': search})

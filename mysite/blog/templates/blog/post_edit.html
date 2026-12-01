@@ -17,4 +17,6 @@
     <br><br>
     <textarea name="content">{{ post.content }}</textarea>
     <br><br>
+    <label><input type="checkbox" name="is_private" {% if post.is_private %}checked{% endif %}>Hide post</label>
+    <br><br>
     <button type="submit">Save</button>

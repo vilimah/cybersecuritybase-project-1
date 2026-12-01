@@ -1,0 +1,23 @@
+{% if request.user.is_authenticated %}
+<p>Signed as: {{ request.user.username }}</p>
+<a href="{% url 'logout' %}">Logout</a>
+{% endif %}
+<br>
+<a href="{% url 'post_index' %}">All posts</a>
+
+<form method="GET" action="{% url 'post_search' %}">
+    <input type="text" name="q" placeholder="Search post" value="{{ request.GET.q }}">
+    <button type="submit">Search</button>
+
+</form>
+
+{% if posts %}
+{% for post in posts %}
+<p>Title: {{ post.title }}</p>
+<p>Creator: {{ post.owner }}</p>
+<p>Content: {{ post.content }}</p>
+<p>Created: {{ post.created_at }}</p>
+<p>Updated: {{ post.updated_at }}</p>
+<p>Private: {{ post.is_private }}</p>
+{% endfor %}
+{% endif %}
