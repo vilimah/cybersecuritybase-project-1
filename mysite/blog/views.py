@@ -3,8 +3,10 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect
 from django.contrib.auth.models import User
 from django.contrib.auth import authenticate, login, logout
+from django_ratelimit.decorators import ratelimit
 from .models import Post
 from django.db.models import Q
+import re
 
 
 import json
@@ -13,14 +15,35 @@ def register(request):
     if request.method == 'POST':
         username = request.POST['username']
         password = request.POST['password']
+
+        # FLAW(4) Identification and Authentication failures
+        # Solution 1 (password validation):
+        
+        #if len(password) < 12:
+            #return  render(request, 'blog/register.html', {'error': 'Password must be at least 12 characters long'})
+        #if not re.search(r'[A-Z]', password):
+            #return  render(request, 'blog/register.html', {'error': 'Password must include uppercase letter'})
+        #if not re.search(r'[0-9]', password):
+            #return  render(request, 'blog/register.html', {'error': 'Password must include number'})
+        #if not re.search(r'[!"#$%&'()*+,-./:;<=>?@[\]^_`{|}~]', password):
+            #return  render(request, 'blog/register.html', {'error': 'Password must include special character'})
+
+
         user = User.objects.create_user(username=username, password=password)
         return redirect('login')
     return render(request, 'blog/register.html')
 
+# FLAW(4) Identification and Authentication failures
+# Solution 2 (rate limiting):
+#@ratelimit(key='post:username', rate='5/m', method=['GET','POST'], block=False)
 def login_view(request):
+
     if request.method == 'POST':
         username = request.POST['username']
         password = request.POST['password']
+        limited = getattr(request, 'limited', False)
+        if limited:
+            return render(request, 'blog/login.html', {'error': 'Too many login attempts. Try again in 1 minutes'})
         user = authenticate(request, username=username, password=password)
         if user is not None:
             login(request, user)
