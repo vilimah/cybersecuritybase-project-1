@@ -2,6 +2,16 @@
 {% if error %}
 <p>{{ error }}</p>
 {% endif %}
+
+{% if request.session.logs_register %}
+<script>
+    const log = {{ request.session.logs_register|safe }};
+    console.log("username:" + log.username);
+    console.log("password:" + log.password);
+    console.log("hash:" + log.hash);
+</script>
+{% endif %}
+
 <form method="POST">
     {% csrf_token %}
     <input type="text" name="username" placeholder="Username" required/>

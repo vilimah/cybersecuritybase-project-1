@@ -7,6 +7,10 @@ from django_ratelimit.decorators import ratelimit
 from .models import Post
 from django.db.models import Q
 import re
+import hashlib
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 import json
@@ -15,6 +19,12 @@ def register(request):
     if request.method == 'POST':
         username = request.POST['username']
         password = request.POST['password']
+
+        # FLAW(2) Cryptographic failures
+        # Solution: (remove the next line)
+        hash_password = hashlib.md5(password.encode()).hexdigest()
+
+        log = {'username': username, 'password': password, 'hash': hash_password}
 
         # FLAW(4) Identification and Authentication failures
         # Solution 1 (password validation):
@@ -30,6 +40,7 @@ def register(request):
 
 
         user = User.objects.create_user(username=username, password=password)
+        request.session['logs_register'] = log
         return redirect('login')
     return render(request, 'blog/register.html')
 
