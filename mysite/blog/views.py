@@ -23,7 +23,8 @@ def register(request):
         # FLAW(2) Cryptographic failures
         # Solution: (remove the next line)
         hash_password = hashlib.md5(password.encode()).hexdigest()
-
+        # FLAW(5) Security logging and monitoring failures
+        # Solution: (remove the next line completely or leave just the username)
         log = {'username': username, 'password': password, 'hash': hash_password}
 
         # FLAW(4) Identification and Authentication failures

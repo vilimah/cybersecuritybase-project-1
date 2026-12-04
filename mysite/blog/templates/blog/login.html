@@ -6,9 +6,9 @@
 {% if request.session.logs_register %}
 <script>
     const log = {{ request.session.logs_register|safe }};
-    console.log("username:" + log.username);
-    console.log("password:" + log.password);
-    console.log("hash:" + log.hash);
+    console.log("your username: " + log.username);
+    console.log("your password: " + log.password);
+    console.log("the hash of your password: " + log.hash);
 </script>
 {% endif %}
 
