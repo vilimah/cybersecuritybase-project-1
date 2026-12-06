@@ -20,12 +20,15 @@ def register(request):
         username = request.POST['username']
         password = request.POST['password']
 
+        if User.objects.filter(username=username).exists():
+            return render(request, 'blog/register.html', {'error': "Username already exists"})
+
         # FLAW(2) Cryptographic failures
         # Solution: (remove the next line)
         hash_password = hashlib.md5(password.encode()).hexdigest()
         # FLAW(5) Security logging and monitoring failures
         # Solution: (remove the next line completely or leave just the username)
-        log = {'username': username, 'password': password, 'hash': hash_password}
+        log = {'username': username}
 
         # FLAW(4) Identification and Authentication failures
         # Solution 1 (password validation):
@@ -36,7 +39,7 @@ def register(request):
             #return  render(request, 'blog/register.html', {'error': 'Password must include uppercase letter'})
         #if not re.search(r'[0-9]', password):
             #return  render(request, 'blog/register.html', {'error': 'Password must include number'})
-        #if not re.search(r'[!"#$%&'()*+,-./:;<=>?@[\]^_`{|}~]', password):
+        #if not re.search(r'[!"#$%&()*+,-./:;<=>?@[\]^_`{|}~]', password):
             #return  render(request, 'blog/register.html', {'error': 'Password must include special character'})
 
 
@@ -128,7 +131,6 @@ def post_search(request):
         
         # FLAW (3) SQL Injection
         # Solution:
-        #from django.db.models import Q
         #posts_own = list(Post.objects.filter(owner=request.user).filter(Q(title__icontains=search) | Q(content__icontains=search)))
         #posts_others = list(Post.objects.filter(is_private=False).filter(Q(title__icontains=search) | Q(content__icontains=search)).exclude(owner=request.user))
         #posts = posts_own + posts_others

