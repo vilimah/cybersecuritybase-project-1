@@ -9,11 +9,11 @@ cd mysite
 python3 -m venv .venv
 source .venv/bin/activate
 
-python -m pip install --upgrade pip
-python -m pip install "Django==6.1.1" django-ratelimit
+python3 -m pip install --upgrade pip
+python3 -m pip install "Django==6.1.1" django-ratelimit
 
-python manage.py migrate
-python manage.py runserver
+python3 manage.py migrate
+python3 manage.py runserver
 ```
 
 Open http://127.0.0.1:8000/ in your browser.
