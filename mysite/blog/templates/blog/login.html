@@ -3,14 +3,6 @@
 <p>{{ error }}</p>
 {% endif %}
 
-{% if request.session.logs_register %}
-<script>
-    const log = {{ request.session.logs_register|safe }};
-    console.log("your username: " + log.username);
-    console.log("your password: " + log.password);
-    console.log("the hash of your password: " + log.hash);
-</script>
-{% endif %}
 
 <form method="POST">
     {% csrf_token %}

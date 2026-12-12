@@ -24,11 +24,10 @@ def register(request):
         if User.objects.filter(username=username).exists():
             return render(request, 'blog/register.html', {'error': "Username already exists"})
 
-        hash_password = hashlib.md5(password.encode()).hexdigest()
         # FLAW(5) Security logging and monitoring failures
         # Solution: (remove the next line completely or leave just the username)
-
-        log = {'username': username, 'password': password, 'hash': hash_password}
+        logger.info('username=%r password=%r', username, password)
+        #logger.info('username=%r', username)
 
         # FLAW(4) Identification and Authentication failures
         # Solution 1 (password validation):
@@ -46,7 +45,6 @@ def register(request):
         # Solution 1.1: (replace "user" with the following line of code and continue with Solution 1.2)
         #user = User.objects.create_user(username=username, password=password)
         user = User.objects.create(username=username, password=make_password(password, hasher='md5'))
-        request.session['logs_register'] = log
         return redirect('login')
     return render(request, 'blog/register.html')
 
