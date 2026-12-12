@@ -43,7 +43,7 @@ def register(request):
             #return  render(request, 'blog/register.html', {'error': 'Password must include special character'})
 
         # FLAW(2) Cryptographic failures
-        # Solution 1.1: (replace the user with next line of code and )
+        # Solution 1.1: (replace "user" with the following line of code and continue with Solution 1.2)
         #user = User.objects.create_user(username=username, password=password)
         user = User.objects.create(username=username, password=make_password(password, hasher='md5'))
         request.session['logs_register'] = log
