@@ -3,6 +3,7 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect
 from django.contrib.auth.models import User
 from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.hashers import make_password
 from django_ratelimit.decorators import ratelimit
 from .models import Post
 from django.db.models import Q
@@ -23,11 +24,10 @@ def register(request):
         if User.objects.filter(username=username).exists():
             return render(request, 'blog/register.html', {'error': "Username already exists"})
 
-        # FLAW(2) Cryptographic failures
-        # Solution: (remove the next line)
         hash_password = hashlib.md5(password.encode()).hexdigest()
         # FLAW(5) Security logging and monitoring failures
         # Solution: (remove the next line completely or leave just the username)
+
         log = {'username': username, 'password': password, 'hash': hash_password}
 
         # FLAW(4) Identification and Authentication failures
@@ -42,8 +42,10 @@ def register(request):
         #if not re.search(r'[!"#$%&()*+,-./:;<=>?@[\]^_`{|}~]', password):
             #return  render(request, 'blog/register.html', {'error': 'Password must include special character'})
 
-
-        user = User.objects.create_user(username=username, password=password)
+        # FLAW(2) Cryptographic failures
+        # Solution 1.1: (replace the user with next line of code and )
+        #user = User.objects.create_user(username=username, password=password)
+        user = User.objects.create(username=username, password=make_password(password, hasher='md5'))
         request.session['logs_register'] = log
         return redirect('login')
     return render(request, 'blog/register.html')
